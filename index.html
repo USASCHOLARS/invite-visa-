@@ -1,0 +1,291 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diversity Visa Invited Labourers — Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      background: linear-gradient(to bottom, #b22234, #ffffff, #3c3b6e);
+      color: #fff;
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .demo-note {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+    .button-container {
+      margin-top: 20px;
+    }
+    button {
+      display: block;
+      width: 260px;
+      margin: 10px auto;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #3c3b6e;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #2a2a50; }
+    .form-container {
+      display: none;
+      background: rgba(255,255,255,0.12);
+      padding: 18px;
+      border-radius: 10px;
+      width: 92%;
+      max-width: 420px;
+      margin: 20px auto;
+      color: #fff;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: none;
+      box-sizing: border-box;
+    }
+    #message {
+      margin-top: 18px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    /* payment box style (white demo box) */
+    #paymentBox {
+      display: none;
+      background:#ffffff;
+      color:#000;
+      padding:20px;
+      margin: 20px auto;
+      width: 320px;
+      border-radius:12px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.2);
+      text-align:center;
+    }
+    #statusList {
+      display: none;
+      max-width: 540px;
+      margin: 12px auto;
+      text-align: left;
+      background: rgba(255,255,255,0.08);
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .status-item {
+      background: rgba(255,255,255,0.06);
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .status-item:hover { background: rgba(255,255,255,0.12); }
+    /* special button for item 18 */
+    .special-name {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .center {
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <header>Diversity Visa Invited Labourers</header>
+  <div class="demo-note">2026 APPLICATION SITE .</div>
+
+  <div class="button-container">
+    <button onclick="showForm()">Register</button>
+    <button onclick="showStatusList()">Check my registration status</button>
+    <button onclick="cancelApplication()">Cancel my application</button>
+  </div>
+
+  <!-- Registration form -->
+  <div class="form-container" id="regForm">
+    <input id="fullName" type="text" placeholder="Full Names" />
+    <input id="fullName" type="text" placeholder="Date of Birth" />
+    <input id="countryResidence" type="text" placeholder="Country of Residence" />
+    <input id="passportNumber" type="text" placeholder="Passport Number" />
+    <input id="fullName" type="text" placeholder="Phone Number" />
+    <input id="fullName" type="text" placeholder="Next of Kin Full Names" />
+    <input id="fullName" type="text" placeholder="Next of Kin Phone Number" />
+    <input id="fullName" type="text" placeholder="Relationshp with Next of Kin" />
+    <input id="countryDestination" type="text" placeholder="Country of Destination" />
+    <input id="hostName" type="text" placeholder="Host Name" />
+    <input id="hostPassport" type="text" placeholder="Host Passport Number" />
+    <input id="hostCity" type="text" placeholder="Host City of Residence" />
+    <input id="hostPhone" type="text" placeholder="Host Phone Number" />
+    <button onclick="onRegisterSubmit()">Submit</button>
+    <div style="font-size:12px;margin-top:8px;opacity:0.9;">After submit you will be asked to enter a demo invitee code and "pay" (demo)</div>
+  </div>
+
+  <div id="paymentBox" aria-hidden="true">
+    <h3>Demo Payment</h3>
+    <p><strong>Send Money</strong></p>
+    <p>Number: +254108458813</p>
+    <p>Amount: $100</p>
+
+    <div style="margin:10px 0;">
+      <label style="font-size:13px;display:block;margin-bottom:6px;">Enter invitee code</label>
+      <input id="inviteeCode" type="text" placeholder='Type code (example: OLIVE(201)USA)' style="width:86%;padding:8px;border-radius:6px;border:1px solid #ddd;">
+    </div>
+
+    <button onclick="onPaymentSubmit()" style="margin-top:8px;">Submit Payment (Demo)</button>
+  </div>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <!-- Status list -->
+  <div id="statusList"></div>
+
+  <script>
+    // Helper to clear message area
+    function clearMessage() {
+      const msg = document.getElementById('message');
+      msg.innerText = '';
+      msg.innerHTML = '';
+    }
+
+    function showForm() {
+      clearMessage();
+      document.getElementById('regForm').style.display = 'block';
+      document.getElementById('paymentBox').style.display = 'none';
+      document.getElementById('statusList').style.display = 'none';
+    }
+
+    // Called when user presses the registration Submit button
+    function onRegisterSubmit() {
+      // Basic demo validation (not saved)
+      const fullname = document.getElementById('fullName').value.trim();
+      if (!fullname) {
+        document.getElementById('message').innerText = 'Please enter Full Names (demo).';
+        return;
+      }
+      // hide form, show payment demo box
+      document.getElementById('regForm').style.display = 'none';
+      document.getElementById('paymentBox').style.display = 'block';
+      clearMessage();
+      // Prefill invitee code with the required demo code (as requested)
+      document.getElementById('inviteeCode').value = 'OLIVE(201)USA';
+    }
+
+    // Payment submit (demo)
+    function onPaymentSubmit() {
+      const code = (document.getElementById('inviteeCode').value || '').trim();
+      // Only accept the demo invitee code exactly as requested
+      if (code === 'OLIVE(201)USA') {
+        // success message (demo)
+        document.getElementById('paymentBox').style.display = 'none';
+        document.getElementById('message').innerText = 'Payment received successfully and host approved successfully';
+      } else {
+        // If not equal, mimic "payment not detected" behavior (as earlier)
+        document.getElementById('message').innerText = 'Payment not detected (demo) — please enter the correct invitee code.';
+      }
+    }
+
+    function checkStatusPlaceholder() {
+      document.getElementById('message').innerText = 'Approved';
+      document.getElementById('regForm').style.display = 'none';
+      document.getElementById('paymentBox').style.display = 'none';
+      document.getElementById('statusList').style.display = 'none';
+    }
+
+    function cancelApplication() {
+      document.getElementById('message').innerText = 'Access Denied Already approved';
+      document.getElementById('regForm').style.display = 'none';
+      document.getElementById('paymentBox').style.display = 'none';
+      document.getElementById('statusList').style.display = 'none';
+    }
+
+    // Build and show the status list of 18 items (demo)
+    function showStatusList() {
+      clearMessage();
+      document.getElementById('regForm').style.display = 'none';
+      document.getElementById('paymentBox').style.display = 'none';
+
+      const container = document.getElementById('statusList');
+      container.innerHTML = ''; // reset
+      const title = document.createElement('div');
+      title.style.marginBottom = '8px';
+      title.style.fontWeight = 'bold';
+      title.textContent = 'Demo Registration Records (click an item)';
+      container.appendChild(title);
+
+      for (let i = 1; i <= 18; i++) {
+        const item = document.createElement('div');
+        item.className = 'status-item';
+        item.dataset.index = i;
+        item.textContent = 'Record #' + i;
+        // Attach click handler
+        item.addEventListener('click', function () {
+          handleStatusItemClick(parseInt(this.dataset.index, 10), container);
+        });
+        container.appendChild(item);
+      }
+
+      container.style.display = 'block';
+      // ensure top visible
+      window.scrollTo({ top: container.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    // Handle click on status items
+    function handleStatusItemClick(index, container) {
+      // ask for password (demo) using prompt
+      const pwd = prompt('Enter password to view this record (demo):');
+      if (pwd === null) {
+        // user cancelled
+        return;
+      }
+      if (pwd !== '1234') {
+        alert('Incorrect password (demo).');
+        return;
+      }
+
+      // Password correct
+      if (index === 18) {
+        // replace the clicked item area with the special name button
+        // find the existing item element
+        const items = container.querySelectorAll('.status-item');
+        const target = Array.from(items).find(it => parseInt(it.dataset.index, 10) === 18);
+        if (!target) return;
+        // clear container and show the special name button (so user clicks it)
+        container.innerHTML = '';
+        const info = document.createElement('div');
+        info.style.marginBottom = '10px';
+        info.textContent = 'Record #18 (demo)';
+        container.appendChild(info);
+
+        const nameBtn = document.createElement('div');
+        nameBtn.className = 'special-name';
+        nameBtn.textContent = 'Dennis Opore Morara Editted';
+        nameBtn.onclick = function () {
+          alert('Application Verified');
+        };
+        container.appendChild(nameBtn);
+        return;
+      }
+
+      // For items 1..17: show a simple message in the message area
+      document.getElementById('message').innerText = 'Access granted for Record #' + index + ' (demo).';
+    }
+  </script>
+</body>
+</html>
